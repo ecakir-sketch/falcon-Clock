@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Montserrat:wght@700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#FBB404; --gold2:#ffd15c; --navy:#101D42; --navy2:#1d2f66; --ink:#101D42;
+  --line:rgba(16,29,66,.12); --muted:#56607f; --soft:#f3efe2; --card:#fffdf7;
+  --accent:#FBB404; --accent2:#ffe08a; --glow:rgba(251,180,4,.45);
+  --lunch:#0e7490; --special:#b86e00;
+}
+body[data-s="friday"]{--accent:#6cc3ff;--accent2:#c9e9ff;--glow:rgba(108,195,255,.42)}
+body[data-s="assembly"]{--accent:#4ee0c4;--accent2:#c3f7ec;--glow:rgba(78,224,196,.4)}
+body.ending{--accent:#ff4d4d;--accent2:#ffc9c9;--glow:rgba(255,77,77,.5)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Outfit",system-ui,"Segoe UI",sans-serif;background:var(--gold);color:var(--ink);
+  height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;gap:2.2vh;padding:2.2vh 2vw;position:relative}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* background: school gold */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(150deg,#ffc21f 0%,#FBB404 45%,#f2a600 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+.b1{width:45vw;height:45vw;background:#fff3c4;opacity:.45;left:-14vw;top:-22vw;animation:float1 22s ease-in-out infinite}
+.b2{width:50vw;height:50vw;background:#e89400;opacity:.5;right:-16vw;bottom:-26vw;animation:float2 26s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.12)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-7vw,-8vh) scale(1.08)}}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(16,29,66,.07) 1.2px,transparent 1.2px);background-size:24px 24px}
+.wm{position:absolute;left:44vw;bottom:-8vh;width:34vh;height:60vh;color:var(--navy);opacity:.06;animation:soar 14s ease-in-out infinite}
+@keyframes soar{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3vh) rotate(3deg)}}
+
+/* header */
+header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.6vw}
+.brand{display:flex;align-items:center;gap:1.4vw;min-width:0}
+.logo{height:10vh;width:auto;display:block;flex:none;animation:logoIn 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes logoIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.logo .star{transform-origin:263px 50px;animation:twinkle 3.5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(18deg) scale(1.12)}}
+.brandtag{border-left:3px solid var(--navy);padding-left:1.2vw;line-height:1.15}
+.brandtag div{font-size:clamp(11px,1.9vh,22px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);white-space:nowrap}
+.brandtag div + div{font-weight:600;opacity:.75}
+
+.tabs{justify-self:center;display:flex;gap:.5vw;background:var(--navy);padding:.7vh;border-radius:999px;box-shadow:0 10px 28px rgba(16,29,66,.3)}
+.tab{font:inherit;cursor:pointer;border:0;color:rgba(255,255,255,.72);background:transparent;border-radius:999px;
+  padding:1.2vh 1.3vw;font-size:clamp(13px,2vh,24px);font-weight:700;display:flex;align-items:center;gap:.6vw;transition:.3s}
+.tab:hover{color:#fff;background:rgba(255,255,255,.1)}
+.tab .sw{width:1.3vh;height:1.3vh;border-radius:50%}
+.tab[data-k="regular"] .sw{background:#FBB404}
+.tab[data-k="friday"] .sw{background:#6cc3ff}
+.tab[data-k="assembly"] .sw{background:#4ee0c4}
+.tab.on{color:var(--navy);background:var(--accent);box-shadow:0 0 22px var(--glow)}
+.tab.on .sw{background:var(--navy)}
+.today{font-size:.6em;font-weight:800;letter-spacing:.08em;padding:.25vh .5vw;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}
+.tab.on .today{background:var(--navy);color:var(--accent)}
+
+.clockbox{justify-self:end;text-align:right;display:flex;align-items:center;gap:1.2vw}
+.clock{font-size:clamp(24px,5.8vh,74px);font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--navy)}
+.clock .ap{font-size:.42em;margin-left:.3em;font-family:"Outfit",sans-serif;font-weight:800}
+.clock .sec{opacity:.55}
+.date{font-size:clamp(12px,1.9vh,22px);color:var(--navy);font-weight:700;margin-top:.6vh;opacity:.8}
+.fs{background:var(--navy);border:0;color:#fff;border-radius:1.4vh;width:5.4vh;height:5.4vh;cursor:pointer;display:grid;place-items:center;transition:.2s;box-shadow:0 6px 18px rgba(16,29,66,.25)}
+.fs:hover{background:var(--navy2)}
+.fs svg{width:45%;height:45%}
+
+/* grid */
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:2.2vh 1.6vw;min-height:0}
+.card{background:var(--card);border-radius:3vh;position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(110,70,0,.25)}
+main.swap .card{animation:swapIn .6s cubic-bezier(.2,.8,.2,1) both}
+main.swap .card:nth-child(2){animation-delay:.07s}
+@keyframes swapIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+
+/* NOW card — navy */
+.now{padding:3.6vh 2.6vw;display:flex;flex-direction:column;min-height:0;color:#fff;
+  background:linear-gradient(150deg,#22356f 0%,#101D42 55%,#0a1330 100%);box-shadow:0 22px 50px rgba(16,29,66,.45)}
+.now::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 0% 0%,var(--glow),transparent 60%);opacity:.6;pointer-events:none;transition:background .6s}
+.now::after{content:"";position:absolute;left:0;right:0;top:0;height:.8vh;background:var(--accent);transition:background .6s}
+.now > *{position:relative}
+.pillrow{display:flex;justify-content:space-between;align-items:center;gap:1vw}
+.pill{display:inline-flex;align-items:center;gap:.8vw;font-weight:800;letter-spacing:.16em;font-size:clamp(12px,2.1vh,26px);
+  padding:1vh 1.4vw;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff}
+.dot{width:1.5vh;height:1.5vh;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite;transition:background .6s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}70%{box-shadow:0 0 0 1.6vh transparent}100%{box-shadow:0 0 0 0 transparent}}
+.schedname{font-size:clamp(12px,2vh,24px);color:var(--accent);font-weight:700;transition:color .6s}
+.nowname{font-size:clamp(44px,13vh,190px);font-weight:900;letter-spacing:-.035em;line-height:.95;margin-top:3vh;color:#fff}
+.nowsub{font-size:clamp(16px,3.4vh,44px);color:rgba(255,255,255,.72);font-weight:500;margin-top:1.4vh}
+.nowsub b{color:var(--accent);font-weight:700;transition:color .6s}
+.cdwrap{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:2vw}
+.cdlabel{font-size:clamp(13px,2.4vh,30px);font-weight:800;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;transition:color .6s}
+.cd{font-size:clamp(56px,19vh,280px);font-weight:800;line-height:.92;letter-spacing:-.05em;color:#fff;text-shadow:0 0 50px var(--glow)}
+body.ending .cd{animation:throb 1s ease-in-out infinite}
+@keyframes throb{50%{opacity:.7}}
+.warnmsg{display:none;font-size:clamp(14px,2.8vh,34px);font-weight:800;color:#fff;background:#e53935;padding:1.2vh 1.4vw;border-radius:2vh;margin-bottom:1.4vh;white-space:nowrap}
+body.ending .warnmsg{display:inline-block}
+.bar{height:2.4vh;border-radius:999px;background:rgba(255,255,255,.12);margin-top:2.6vh;overflow:hidden;position:relative}
+.fill{height:100%;width:0;border-radius:999px;background:var(--accent);position:relative;transition:width .9s linear,background .6s}
+.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.barlbl{display:flex;justify-content:space-between;color:rgba(255,255,255,.65);font-size:clamp(11px,1.9vh,22px);font-weight:600;margin-top:.9vh}
+.day{margin-top:2.6vh;padding-top:2.2vh;border-top:1px dashed rgba(255,255,255,.18)}
+.dayhead{display:flex;justify-content:space-between;font-size:clamp(11px,1.8vh,22px);color:rgba(255,255,255,.65);font-weight:600;margin-bottom:1vh}
+.dayhead b{color:#fff}
+.strip{display:flex;gap:3px;height:3.2vh;position:relative}
+.seg{border-radius:.7vh;background:rgba(255,255,255,.1);position:relative;overflow:hidden;transition:.4s}
+.seg.class{background:rgba(255,255,255,.2)}
+.seg.lunch{background:rgba(34,211,238,.35)}
+.seg.special{background:rgba(251,180,4,.4)}
+.seg.done{opacity:.35}
+.seg.cur{background:var(--accent);box-shadow:0 0 16px var(--glow)}
+.marker{position:absolute;top:-.8vh;bottom:-.8vh;width:3px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff;transition:left .9s linear;display:none}
+.marker::before{content:"";position:absolute;top:-.6vh;left:50%;transform:translateX(-50%);border:.7vh solid transparent;border-top-color:#fff}
+
+/* right column — cream cards */
+.side{display:grid;grid-template-rows:auto 1fr;gap:2.2vh;min-height:0}
+.next{padding:2.6vh 1.8vw;display:flex;align-items:center;gap:1.4vw}
+.nexticon{width:8vh;height:8vh;border-radius:2.2vh;flex:none;display:grid;place-items:center;background:var(--navy);color:var(--accent);transition:color .6s}
+.nexticon svg{width:50%;height:50%}
+.nextk{font-size:clamp(11px,1.8vh,22px);letter-spacing:.16em;font-weight:800;color:var(--muted);text-transform:uppercase}
+.nextname{font-size:clamp(20px,4.6vh,60px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:.3vh;color:var(--navy)}
+.nextinfo{font-size:clamp(12px,2.2vh,28px);color:var(--muted);font-weight:500;margin-top:.4vh}
+.nextinfo b{color:var(--navy)}
+.list{padding:2.2vh 1.4vw;display:flex;flex-direction:column;min-height:0}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;padding:0 .6vw 1.2vh;border-bottom:3px solid var(--gold);margin-bottom:.8vh}
+.listhead h2{font-size:clamp(14px,2.5vh,30px);font-weight:800;color:var(--navy)}
+.listhead span{font-size:clamp(11px,1.7vh,20px);color:var(--muted);font-weight:600}
+.rows{flex:1;display:flex;flex-direction:column;gap:.45vh;min-height:0}
+.row{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1.2vh 1fr auto auto;align-items:center;gap:1vw;
+  padding:0 .9vw;border-radius:1.4vh;position:relative;overflow:hidden;isolation:isolate;transition:background .4s,opacity .4s;color:var(--navy)}
+.row.brk{flex:.55 1 0}
+.row .ind{width:1.2vh;height:1.2vh;border-radius:50%;background:#c9c2a8}
+.row.lunch .ind{background:var(--lunch)}
+.row.special .ind{background:var(--special)}
+.row.class .ind{background:var(--navy)}
+.row .nm{font-size:clamp(13px,2.6vh,32px);font-weight:700;white-space:nowrap}
+.row .tm{font-size:clamp(12px,2.3vh,28px);font-weight:700;white-space:nowrap}
+.row .du{font-size:clamp(10px,1.7vh,20px);color:var(--muted);font-weight:600;min-width:4.6em;text-align:right}
+.row.brk .nm,.row.brk .tm{font-size:clamp(11px,1.8vh,22px);color:var(--muted);font-weight:500}
+.row.brk .ind{width:.8vh;height:.8vh;justify-self:center}
+.row.lunch .nm{color:var(--lunch)}
+.row.special .nm{color:var(--special)}
+.row.past{opacity:.35}
+.row.past .nm{text-decoration:line-through;text-decoration-thickness:2px}
+.row.cur{background:var(--navy);box-shadow:0 8px 22px rgba(16,29,66,.35)}
+.row.cur .nm,.row.cur .tm{color:#fff}
+.row.cur .du{color:rgba(255,255,255,.7)}
+.row.cur .ind{background:var(--accent);animation:pulse 1.6s infinite}
+.row .rf{position:absolute;left:0;top:0;bottom:0;background:#2a3d7a;opacity:1;width:0;transition:width .9s linear;z-index:-1}
+
+/* level switch (High / Middle) */
+.level{display:flex;flex-direction:column;gap:.6vh;border-left:3px solid var(--navy);padding-left:1.2vw}
+.lv{font:inherit;cursor:pointer;border:2px solid var(--navy);background:rgba(255,255,255,.25);color:var(--navy);border-radius:999px;
+  padding:.55vh 1vw;font-size:clamp(11px,1.7vh,20px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  display:flex;align-items:center;gap:.6vw;transition:.25s}
+.lv::before{content:"";width:1.1vh;height:1.1vh;border-radius:50%;border:2px solid var(--navy);flex:none}
+.lv:hover:not(.on){background:rgba(255,255,255,.55)}
+.lv.on{background:var(--navy);color:var(--gold);box-shadow:0 6px 16px rgba(16,29,66,.3)}
+.lv.on::before{background:var(--gold);border-color:var(--gold)}
+.msbadge{display:none;font-size:clamp(11px,1.7vh,20px);font-weight:800;letter-spacing:.12em;padding:.6vh 1vw;border-radius:999px;background:var(--gold);color:var(--navy);margin-left:.8vw}
+body.ms .msbadge{display:inline-block}
+/* middle school has more periods: compact list */
+.nowname.long{font-size:clamp(36px,9.5vh,140px)}
+body.ms .rows{gap:.2vh}
+body.ms .row .nm{font-size:clamp(12px,2.1vh,26px)}
+body.ms .row .tm{font-size:clamp(11px,1.9vh,24px)}
+body.ms .row .du{font-size:clamp(10px,1.5vh,18px)}
+body.ms .row.brk{flex:.5 1 0}
+body.ms .row.brk .nm,body.ms .row.brk .tm{font-size:clamp(10px,1.45vh,18px)}
+body.ms .list{padding-top:1.8vh;padding-bottom:1.6vh}
+
+@media (max-width:900px),(max-height:520px){
+  body{height:auto;min-height:100vh;overflow:auto}
+  header{grid-template-columns:1fr;justify-items:start}
+  .tabs{justify-self:start}
+  .clockbox{justify-self:start;text-align:left}
+  main{grid-template-columns:1fr}
+  .row{min-height:44px}.row.brk{min-height:28px}
+}
+</style>
+</head>
+<body data-s="regular">
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="grain"></div>
+  <svg class="wm" viewBox="95 40 140 240"><path fill="currentColor" d="M 122 268 C 98 180, 130 92, 222 56 C 148 106, 128 184, 152 254 Z"/></svg></div>
+
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="95 0 655 280" role="img" aria-label="Frontier School of Excellence logo">
+      <path d="M 122 268 C 98 180, 130 92, 222 56 C 148 106, 128 184, 152 254 Z" fill="#101D42"/>
+      <polygon class="star" points="274,0 284,38 324,58 282,62 276,102 252,66 210,74 238,44 212,24 252,32" fill="#101D42"/>
+      <text x="170" y="218" font-family="Montserrat, 'Arial Black', sans-serif" font-weight="900" font-size="88" letter-spacing="4" fill="#101D42">FRONTIER</text>
+      <line x1="173" y1="230" x2="740" y2="230" stroke="#101D42" stroke-width="3.5"/>
+      <text x="173" y="266" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="29.5" letter-spacing="5.8" fill="#101D42">SCHOOL OF EXCELLENCE</text>
+    </svg>
+    <div class="level" id="level">
+      <button class="lv on" data-l="high">High School</button>
+      <button class="lv" data-l="middle">Middle School</button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-k="regular"><span class="sw"></span>Mon – Thu</button>
+    <button class="tab" data-k="friday"><span class="sw"></span>Friday</button>
+    <button class="tab" data-k="assembly"><span class="sw"></span>Assembly</button>
+  </nav>
+
+  <div class="clockbox">
+    <div>
+      <div class="clock mono" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+    <button class="fs" id="fs" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="card now">
+    <div class="pillrow">
+      <span><span class="pill"><span class="dot"></span><span id="pill">NOW</span></span><span class="msbadge">MIDDLE SCHOOL</span></span>
+      <span class="schedname" id="schedname"></span>
+    </div>
+    <div class="nowname" id="nowname">—</div>
+    <div class="nowsub" id="nowsub"></div>
+
+    <div class="cdwrap">
+      <div>
+        <div class="warnmsg">⏰ Almost done — pack up!</div>
+        <div class="cdlabel" id="cdlabel">Time left</div>
+        <div class="cd mono" id="cd">--:--</div>
+      </div>
+    </div>
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <div class="barlbl"><span id="bstart"></span><span id="bpct"></span><span id="bend"></span></div>
+
+    <div class="day">
+      <div class="dayhead"><span>School day</span><span id="daypct"></span></div>
+      <div class="strip" id="strip"><div class="marker" id="marker"></div></div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="card next">
+      <div class="nexticon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div style="min-width:0">
+        <div class="nextk">Up next</div>
+        <div class="nextname" id="nextname">—</div>
+        <div class="nextinfo" id="nextinfo"></div>
+      </div>
+    </section>
+    <section class="card list">
+      <div class="listhead"><h2 id="listtitle">Today's Schedule</h2><span id="listsub"></span></div>
+      <div class="rows" id="rows"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ===== SCHEDULE DATA (edit times here) ===== */
+const B = (name, s, e, type) => ({ name, s: m(s), e: m(e), type: type || (name === "Break" ? "brk" : "class") });
+function m(t){ const [h, mi] = t.split(":").map(Number); return h * 60 + mi; }
+
+const HIGH = {
+  regular: { title: "Regular Schedule", sub: "Monday – Thursday", periods: [
+    B("Block 1","7:30","9:02"), B("Break","9:02","9:06"),
+    B("Block 2","9:06","10:38"), B("Break","10:38","10:42"),
+    B("Block 3","10:42","12:14"), B("Break","12:14","12:18"),
+    B("Lunch","12:18","12:44","lunch"), B("Break","12:44","12:48"),
+    B("Block 4","12:48","14:18")
+  ]},
+  friday: { title: "Friday Schedule", sub: "Friday · Homeroom", periods: [
+    B("Block 1","7:30","8:56"), B("Break","8:56","9:00"),
+    B("Block 2","9:00","10:26"), B("Break","10:26","10:30"),
+    B("Block 3","10:30","11:55"), B("Break","11:55","11:58"),
+    B("Lunch","11:58","12:24","lunch"), B("Break","12:24","12:28"),
+    B("Block 4","12:28","13:54"), B("Break","13:54","13:57"),
+    B("Advisory","13:57","14:18","special")
+  ]},
+  assembly: { title: "Assembly Schedule", sub: "Assembly Day", periods: [
+    B("Block 1","7:30","8:51"), B("Break","8:51","8:54"),
+    B("Block 2","8:54","10:16"), B("Break","10:16","10:19"),
+    B("Block 3","10:19","11:40"), B("Break","11:40","11:43"),
+    B("Lunch","11:43","12:10","lunch"), B("Break","12:10","12:13"),
+    B("Block 4","12:13","13:35"), B("Break","13:35","13:38"),
+    B("Assembly","13:38","14:18","special")
+  ]}
+};
+
+const MIDDLE = {
+  regular: { title: "Regular Schedule", periods: [
+    B("Period 1","7:25","8:10"), B("Break","8:10","8:13"),
+    B("Period 2","8:13","8:58"), B("Break","8:58","9:02"),
+    B("Period 3","9:02","9:47"), B("Break","9:47","9:50"),
+    B("Period 4","9:50","10:35"), B("Break","10:35","10:37"),
+    B("Lunch","10:37","11:00","lunch"), B("Break","11:00","11:04"),
+    B("Period 5","11:04","11:49"), B("Break","11:49","11:52"),
+    B("Period 6","11:52","12:37"), B("Break","12:37","12:41"),
+    B("Period 7","12:41","13:26"), B("Break","13:26","13:29"),
+    B("Period 8","13:29","14:14")
+  ]},
+  friday: { title: "Friday Schedule", periods: [
+    B("Period 1","7:25","8:07"), B("Break","8:07","8:10"),
+    B("Period 2","8:10","8:52"), B("Break","8:52","8:56"),
+    B("Period 3","8:56","9:38"), B("Break","9:38","9:41"),
+    B("Period 4","9:41","10:23"), B("Break","10:23","10:25"),
+    B("Lunch","10:25","10:48","lunch"), B("Break","10:48","10:52"),
+    B("Period 5","10:52","11:34"), B("Break","11:34","11:37"),
+    B("Period 6","11:37","12:19"), B("Break","12:19","12:23"),
+    B("Period 7","12:23","13:05"), B("Break","13:05","13:08"),
+    B("Period 8","13:08","13:50"), B("Break","13:50","13:54"),
+    B("Advisory","13:54","14:14","special")
+  ]},
+  assembly: { title: "Assembly Schedule", periods: [
+    B("Period 1","7:25","8:05"), B("Break","8:05","8:08"),
+    B("Period 2","8:08","8:48"), B("Break","8:48","8:51"),
+    B("Period 3","8:51","9:31"), B("Break","9:31","9:34"),
+    B("Period 4","9:34","10:14"), B("Break","10:14","10:16"),
+    B("Lunch","10:16","10:40","lunch"), B("Break","10:40","10:43"),
+    B("Period 5","10:43","11:23"), B("Break","11:23","11:26"),
+    B("Period 6","11:26","12:06"), B("Break","12:06","12:09"),
+    B("Period 7","12:09","12:49"), B("Break","12:49","12:52"),
+    B("Period 8","12:52","13:32"), B("Announcements","13:32","13:34","brk"),
+    B("Assembly","13:34","14:14","special")
+  ]}
+};
+
+const LEVELS = { high: { name: "High School", data: HIGH }, middle: { name: "Middle School", data: MIDDLE } };
+let level = "high";   /* High School is always the default */
+const SCH = () => LEVELS[level].data;
+
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const fmt = mins => { const h = Math.floor(mins/60), mi = mins%60; return `${h%12||12}:${String(mi).padStart(2,"0")} ${h<12?"AM":"PM"}`; };
+const dur = sec => { sec = Math.max(0, Math.ceil(sec)); const h = Math.floor(sec/3600), mi = Math.floor(sec%3600/60), s = sec%60;
+  return h ? `${h}:${String(mi).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${mi}:${String(s).padStart(2,"0")}`; };
+const words = sec => { const mi = Math.ceil(sec/60); if (mi < 60) return `${mi} min`; const h = Math.floor(mi/60), r = mi%60; return r ? `${h} hr ${r} min` : `${h} hr`; };
+const autoKey = day => day === 5 ? "friday" : "regular";
+
+/* test helper: add ?t=10:15 to the address to preview a time */
+const q = new URLSearchParams(location.search).get("t");
+let offset = 0;
+if (q) { const d = new Date(), [h, mi] = q.split(":").map(Number); const t = new Date(d); t.setHours(h, mi, 0, 0); offset = t - d; }
+const now = () => new Date(Date.now() + offset);
+
+
+$("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+/* ===== state ===== */
+let cur = autoKey(now().getDay()), manual = false, lastDate = "";
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { manual = true; setSchedule(b.dataset.k, true); });
+document.querySelectorAll(".lv").forEach(b => b.onclick = () => setLevel(b.dataset.l, true));
+
+function setLevel(l, animate){
+  level = l;
+  document.body.classList.toggle("ms", l === "middle");
+  document.querySelectorAll(".lv").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  setSchedule(cur, animate);
+}
+
+function setSchedule(key, animate){
+  cur = key;
+  document.body.dataset.s = key;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.k === key));
+  const sch = SCH()[key], ps = sch.periods;
+  $("schedname").textContent = `${LEVELS[level].name} · ${sch.title}`;
+  $("listtitle").textContent = sch.title;
+  $("listsub").textContent = `${fmt(ps[0].s)} – ${fmt(ps[ps.length-1].e)}`;
+
+  $("rows").innerHTML = ps.map((p, i) => `
+    <div class="row ${p.type}" data-i="${i}">
+      <div class="rf"></div><span class="ind"></span>
+      <span class="nm">${p.name}</span>
+      <span class="tm mono">${fmt(p.s).replace(/ (AM|PM)/,"")} – ${fmt(p.e).replace(/ (AM|PM)/,"")}</span>
+      <span class="du">${p.e - p.s} min</span>
+    </div>`).join("");
+
+  const total = ps[ps.length-1].e - ps[0].s;
+  $("strip").innerHTML = ps.map((p, i) =>
+    `<div class="seg ${p.type}" data-i="${i}" style="flex:${(p.e-p.s)/total}" title="${p.name}"></div>`).join("") + `<div class="marker" id="marker"></div>`;
+
+  if (animate) { const mn = $("main"); mn.classList.remove("swap"); void mn.offsetWidth; mn.classList.add("swap"); }
+  tick();
+}
+
+function markTodayTab(day){
+  document.querySelectorAll(".today").forEach(t => t.remove());
+  if (day === 0 || day === 6) return;
+  const b = document.querySelector(`.tab[data-k="${autoKey(day)}"]`);
+  b.insertAdjacentHTML("beforeend", `<span class="today">TODAY</span>`);
+}
+
+/* ===== main loop ===== */
+function tick(){
+  const d = now(), day = d.getDay();
+  if (d.toDateString() !== lastDate) {
+    if (lastDate) { manual = false; if (level !== "high") { lastDate = d.toDateString(); markTodayTab(day); cur = autoKey(day); setLevel("high", true); return; } }   /* new day: back to High School + today's schedule */
+    lastDate = d.toDateString(); markTodayTab(day);
+    if (!manual && cur !== autoKey(day)) { setSchedule(autoKey(day), true); return; }
+  }
+
+  const h = d.getHours(), mi = d.getMinutes(), s = d.getSeconds();
+  $("clock").innerHTML = `${h%12||12}:${String(mi).padStart(2,"0")}<span class="sec">:${String(s).padStart(2,"0")}</span><span class="ap">${h<12?"AM":"PM"}</span>`;
+  $("date").textContent = d.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
+
+  const ns = h*3600 + mi*60 + s + d.getMilliseconds()/1000;
+  const ps = SCH()[cur].periods, first = ps[0].s*60, last = ps[ps.length-1].e*60;
+  const weekend = day === 0 || day === 6;
+  let idx = -1, state;
+  if (weekend) state = "weekend";
+  else if (ns < first) state = "before";
+  else if (ns >= last) state = "after";
+  else { idx = ps.findIndex(p => ns >= p.s*60 && ns < p.e*60); state = "during"; }
+
+  let ending = false, pct = 0;
+  $("cd").style.display = ""; $("bar").style.visibility = "visible";
+
+  if (state === "during") {
+    const p = ps[idx], left = p.e*60 - ns;
+    pct = (ns - p.s*60) / ((p.e - p.s)*60) * 100;
+    ending = p.type !== "brk" && left <= 300;
+    const isBreak = p.name === "Break";
+    $("pill").textContent = isBreak ? "PASSING TIME" : "HAPPENING NOW";
+    $("nowname").textContent = p.name;
+    $("nowname").classList.toggle("long", p.name.length > 10);
+    $("nowsub").innerHTML = p.type === "brk"
+      ? `${isBreak ? "Head to your next class" : "Up next"} · <b>${ps[idx+1] ? ps[idx+1].name + " starts at " + fmt(ps[idx+1].s) : ""}</b>`
+      : `Ends at <b>${fmt(p.e)}</b> · ${fmt(p.s)} – ${fmt(p.e)}`;
+    $("cdlabel").textContent = p.type === "brk" ? "Next bell in" : "Time left";
+    $("cd").textContent = dur(left);
+    $("bstart").textContent = fmt(p.s); $("bend").textContent = fmt(p.e);
+    $("bpct").textContent = `${Math.floor(pct)}% done`;
+  } else if (state === "before") {
+    $("pill").textContent = "BEFORE SCHOOL";
+    $("nowname").textContent = "Good Morning!";
+    $("nowsub").innerHTML = `First bell rings at <b>${fmt(ps[0].s)}</b>`;
+    $("cdlabel").textContent = "School starts in";
+    $("cd").textContent = dur(first - ns);
+    $("bar").style.visibility = "hidden"; $("bstart").textContent = $("bend").textContent = $("bpct").textContent = "";
+  } else if (state === "after") {
+    $("pill").textContent = "SCHOOL'S OUT";
+    $("nowname").textContent = cur === "friday" ? "See You Friday!" : cur === "assembly" ? "See You at Assembly!" : (day === 5 ? "Happy Weekend!" : "See You Tomorrow!");
+    $("nowsub").innerHTML = `The school day ended at <b>${fmt(ps[ps.length-1].e)}</b>`;
+    $("cdlabel").textContent = "Day complete";
+    $("cd").textContent = "✓ Done";
+    pct = 100; $("bstart").textContent = $("bend").textContent = ""; $("bpct").textContent = "";
+  } else {
+    $("pill").textContent = "WEEKEND";
+    $("nowname").textContent = "No School Today";
+    $("nowsub").innerHTML = `Enjoy your weekend! Back on <b>Monday at ${fmt(SCH().regular.periods[0].s)}</b>`;
+    $("cdlabel").textContent = ""; $("cd").style.display = "none";
+    $("bar").style.visibility = "hidden"; $("bstart").textContent = $("bend").textContent = $("bpct").textContent = "";
+  }
+  document.body.classList.toggle("ending", ending);
+  $("fill").style.width = pct + "%";
+
+  /* up next: next real period (not a break) */
+  const nx = (state === "before" || state === "during") ? ps.find(p => p.type !== "brk" && p.s*60 > ns) : null;
+  if (nx) {
+    $("nextname").textContent = nx.name;
+    $("nextinfo").innerHTML = `Starts at <b>${fmt(nx.s)}</b> · in <b class="mono">${dur(nx.s*60 - ns)}</b>`;
+  } else {
+    const when = cur === "friday" ? "Friday" : cur === "assembly" ? "Assembly" : (state === "weekend" || day === 5 ? "Monday" : "Tomorrow");
+    $("nextname").textContent = state === "during" ? "Dismissal" : `${ps[0].name} · ${when}`;
+    $("nextinfo").innerHTML = state === "during" ? `School ends at <b>${fmt(ps[ps.length-1].e)}</b>` : `First bell at <b>${fmt(ps[0].s)}</b>`;
+  }
+
+  /* list + strip */
+  document.querySelectorAll(".row").forEach(r => {
+    const i = +r.dataset.i, p = ps[i];
+    const past = !weekend && ns >= p.e*60, isCur = i === idx;
+    r.classList.toggle("past", past); r.classList.toggle("cur", isCur);
+    r.querySelector(".rf").style.width = isCur ? pct + "%" : "0";
+  });
+  document.querySelectorAll(".seg").forEach(sg => {
+    const i = +sg.dataset.i, p = ps[i];
+    sg.classList.toggle("done", !weekend && ns >= p.e*60);
+    sg.classList.toggle("cur", i === idx);
+  });
+  const mk = $("marker"), dp = (ns - first) / (last - first);
+  if (state === "during") { mk.style.display = "block"; mk.style.left = `calc(${dp*100}% - 1.5px)`; }
+  else mk.style.display = "none";
+  $("daypct").innerHTML = state === "during" ? `<b>${Math.floor(dp*100)}%</b> of the day done · ${words(last - ns)} to go`
+    : state === "after" ? "<b>100%</b> complete" : state === "before" ? "Not started yet" : "";
+}
+
+setSchedule(cur, false);
+setInterval(tick, 250);
+</script>
+</body>
+</html>
