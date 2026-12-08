@@ -171,6 +171,49 @@ body.ms .row.brk{flex:.5 1 0}
 body.ms .row.brk .nm,body.ms .row.brk .tm{font-size:clamp(10px,1.45vh,18px)}
 body.ms .list{padding-top:1.8vh;padding-bottom:1.6vh}
 
+/* bell sound button */
+.snd{display:flex;align-items:center;gap:.6vw;height:5.4vh;padding:0 1.1vw;border-radius:1.4vh;border:0;cursor:pointer;font:inherit;
+  font-weight:800;font-size:clamp(11px,1.7vh,20px);letter-spacing:.06em;white-space:nowrap;background:rgba(255,255,255,.35);color:var(--navy);
+  box-shadow:inset 0 0 0 2px var(--navy);transition:.25s}
+.snd svg{width:2.6vh;height:2.6vh;flex:none}
+.snd:hover{background:rgba(255,255,255,.6)}
+.snd.on{background:var(--navy);color:var(--gold);box-shadow:0 6px 18px rgba(16,29,66,.25)}
+.snd.on svg{animation:wiggle 3s ease-in-out infinite}
+.snd.wait{background:#fff;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:inset 0 0 0 2px var(--navy),0 0 0 6px rgba(16,29,66,.18)}}
+@keyframes wiggle{0%,78%,100%{transform:rotate(0)}83%{transform:rotate(-16deg)}88%{transform:rotate(16deg)}93%{transform:rotate(-8deg)}}
+
+/* bell pop-up */
+.ringbanner{position:fixed;left:50%;top:50%;z-index:50;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.8);
+  background:var(--navy);color:#fff;border-radius:4vh;padding:4vh 4vw;box-shadow:0 0 0 1vh var(--gold),0 40px 100px rgba(16,29,66,.55);
+  display:flex;align-items:center;gap:2.4vw;max-width:90vw}
+.ringbanner svg{width:14vh;height:14vh;color:var(--gold);flex:none}
+.ringbanner .rb1{font-size:clamp(16px,3.4vh,40px);font-weight:800;letter-spacing:.18em;color:var(--gold)}
+.ringbanner .rb2{font-size:clamp(30px,8.5vh,120px);font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+body.ringing .ringbanner{animation:ringpop 5s ease both}
+body.ringing .ringbanner svg{animation:shake .5s ease-in-out 6}
+@keyframes ringpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}8%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+
+.tab{white-space:nowrap}
+@media (max-width:1500px){ .tab{padding:1.1vh 1vw} header{gap:1.1vw} .clockbox{gap:.8vw} .snd{padding:0 .8vw} }
+
+/* ===== HALL VIEW (?hall): switches High <-> Middle School every few seconds ===== */
+.rotbar{display:none;position:fixed;left:0;top:0;height:.7vh;width:0;background:var(--navy);z-index:40}
+body.hall .rotbar{display:block}
+body.hall .rotbar.go{animation:rotfill var(--rot,5s) linear forwards}
+@keyframes rotfill{from{width:0}to{width:100%}}
+.level{gap:.4vh}
+/* slow, soft change between High and Middle School */
+main.rotout .card{transition:opacity 1s ease, transform 1s ease, filter 1s ease;opacity:0;transform:translateY(-14px) scale(.985);filter:blur(8px)}
+main.rotin .card{animation:rotIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+main.rotin .side .next{animation-delay:.2s}
+main.rotin .side .list{animation-delay:.4s}
+@keyframes rotIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.lv{padding:.4vh .9vw;font-size:clamp(10px,1.45vh,18px)}
+.lv.showing{background:rgba(255,255,255,.75)}
+.lv.showing::before{background:var(--navy)}
+
 @media (max-width:900px),(max-height:520px){
   body{height:auto;min-height:100vh;overflow:auto}
   header{grid-template-columns:1fr;justify-items:start}
@@ -197,6 +240,7 @@ body.ms .list{padding-top:1.8vh;padding-bottom:1.6vh}
     <div class="level" id="level">
       <button class="lv on" data-l="high">High School</button>
       <button class="lv" data-l="middle">Middle School</button>
+      <button class="lv" data-l="both" title="Switch between High and Middle School automatically">Both · Auto</button>
     </div>
   </div>
 
@@ -211,9 +255,12 @@ body.ms .list{padding-top:1.8vh;padding-bottom:1.6vh}
       <div class="clock mono" id="clock">--:--</div>
       <div class="date" id="date"></div>
     </div>
+    <button class="snd" id="snd" title="Turn the bell sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="sndtxt">BELL OFF</span></button>
     <button class="fs" id="fs" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </header>
+
+<div class="ringbanner" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><div><div class="rb1" id="rb1">BELL</div><div class="rb2" id="rbtxt"></div></div></div>
 
 <main id="main">
   <section class="card now">
@@ -255,6 +302,8 @@ body.ms .list{padding-top:1.8vh;padding-bottom:1.6vh}
     </section>
   </div>
 </main>
+
+<div class="rotbar" id="rotbar"></div>
 
 <script>
 /* ===== SCHEDULE DATA (edit times here) ===== */
@@ -340,27 +389,152 @@ const autoKey = day => day === 5 ? "friday" : "regular";
 /* test helper: add ?t=10:15 to the address to preview a time */
 const q = new URLSearchParams(location.search).get("t");
 let offset = 0;
-if (q) { const d = new Date(), [h, mi] = q.split(":").map(Number); const t = new Date(d); t.setHours(h, mi, 0, 0); offset = t - d; }
+if (q) { const d = new Date(), [h, mi, sc] = q.split(":").map(Number); const t = new Date(d); t.setHours(h, mi, sc || 0, 0); offset = t - d; }
 const now = () => new Date(Date.now() + offset);
+
+/* HALL VIEW: add ?hall to the link (or click BOTH · AUTO) to switch between
+   High School and Middle School every 20 seconds. ?hall=30 -> every 30 seconds. */
+const params = new URLSearchParams(location.search);
+let HALL = params.has("hall") || params.get("view") === "both";
+try { if (!HALL && localStorage.getItem("hallMode") === "on") HALL = true; } catch(e){}   /* remembered on this computer */
+const ROT_SECS = Math.max(2, parseInt(params.get("hall") || params.get("sec"), 10) || 20);
 
 
 $("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 
+/* ===== bell sound ===== */
+let audioCtx = null, soundOn = false, prevKey = null, ringTimer = 0;
+soundOn = true;   /* bell is ON by default */
+try { if (localStorage.getItem("bellSound") === "off") soundOn = false; } catch(e){}
+function getCtx(){
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function strike(ac, out, t, f){
+  /* a bell = a few inharmonic partials that fade out */
+  [[1,1,2.4],[2.76,.45,1.4],[5.4,.22,.8],[8.93,.1,.5]].forEach(([r, a, d]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = f * r;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d + .05);
+  });
+}
+function playChime(notes){
+  const ac = getCtx(); if (!ac) return;
+  const out = ac.createGain(); out.gain.value = .32;
+  const comp = ac.createDynamicsCompressor(); out.connect(comp).connect(ac.destination);
+  const t = ac.currentTime + .05;
+  notes.forEach((f, i) => strike(ac, out, t + i * .6, f));
+}
+const E5=659.25, D5=587.33, C5=523.25, G4=392.00;
+const BELL = [E5, C5, D5, G4, G4, D5, E5, C5];   /* built-in chime (used if no sound file is uploaded) */
+
+/* ===== YOUR OWN SOUNDS =====
+   Upload sound files next to index.html. The file name = the period that is STARTING:
+     High School:   block1.mp3  block2.mp3  block3.mp3  block4.mp3
+     Middle School: period1.mp3 ... period8.mp3
+     Both:          lunch.mp3  break.mp3  advisory.mp3  assembly.mp3  announcements.mp3  dismissal.mp3
+     Fallback:      bell.mp3  (used for any period that has no file of its own)
+   .wav and .m4a also work. No file at all -> built-in chime (a different pitch for each period). */
+const SOUND_EXT = ["mp3", "wav", "m4a"];
+const slug = n => n.toLowerCase().replace(/[^a-z0-9]/g, "");
+let soundCache = {};   /* name -> AudioBuffer, or null when there is no file */
+async function loadSound(name){
+  if (name in soundCache) return;
+  soundCache[name] = null;
+  for (const ext of SOUND_EXT) {
+    try {
+      const r = await fetch(`${name}.${ext}?v=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) continue;
+      const ac = getCtx(); if (!ac) return;
+      soundCache[name] = await ac.decodeAudioData(await r.arrayBuffer());
+      return;
+    } catch(e){}
+  }
+}
+function preloadSounds(){
+  const names = new Set(["bell", "break", "dismissal"]);
+  Object.values(LEVELS).forEach(L => Object.values(L.data).forEach(sc => sc.periods.forEach(p => names.add(slug(p.name)))));
+  names.forEach(loadSound);
+}
+function playBell(name){
+  const ac = getCtx(); if (!ac) return;
+  const buf = soundCache[name] || soundCache.bell;
+  if (buf) {
+    const src = ac.createBufferSource();
+    src.buffer = buf; src.connect(ac.destination); src.start();
+  } else {
+    /* built-in chime, shifted to a different pitch per period so each one sounds different */
+    const n = parseInt((name.match(/\d+/) || ["0"])[0], 10) + (name === "lunch" ? 5 : name === "break" ? 7 : name === "dismissal" ? 9 : 0);
+    const k = Math.pow(2, ((n * 2) % 12) / 12);
+    playChime(BELL.map(f => f * k));
+  }
+}
+function updateSnd(){
+  if (soundOn && audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
+  const b = $("snd"), running = audioCtx && audioCtx.state === "running";
+  b.classList.toggle("on", soundOn && running);
+  b.classList.toggle("wait", soundOn && !running);
+  $("sndtxt").textContent = !soundOn ? "BELL OFF" : running ? "BELL ON" : "TAP TO START";
+}
+$("snd").onclick = () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("bellSound", soundOn ? "on" : "off"); } catch(e){}
+  if (soundOn) playBell("bell");   /* test so you know it works */
+  updateSnd();
+};
+/* browsers only allow sound after a click: the first click anywhere wakes it up */
+document.addEventListener("pointerdown", () => { if (soundOn) { getCtx(); setTimeout(updateSnd, 100); } });
+
+let ringQ = [], ringBusy = false;
+function ring(text, sound, label){
+  ringQ.push([text, sound, label || "BELL"]);
+  if (!ringBusy) nextRing();
+}
+function nextRing(){
+  const it = ringQ.shift();
+  if (!it) { ringBusy = false; return; }
+  ringBusy = true;
+  const [text, sound, label] = it;
+  $("rbtxt").textContent = text; $("rb1").textContent = label;
+  document.body.classList.remove("ringing"); void document.body.offsetWidth; document.body.classList.add("ringing");
+  if (soundOn) playBell(sound);
+  clearTimeout(ringTimer);
+  ringTimer = setTimeout(() => { document.body.classList.remove("ringing"); setTimeout(nextRing, 400); }, 5200);
+}
+function ringText(state, ps, idx){
+  const p = ps[idx];
+  return state === "after" ? "School's out!"
+    : p.type !== "brk" ? `${p.name} starts now`
+    : p.name === "Break" ? `${ps[idx-1] ? ps[idx-1].name : "Class"} is over`
+    : p.name;
+}
+
 /* ===== state ===== */
 let cur = autoKey(now().getDay()), manual = false, lastDate = "";
 
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => { manual = true; setSchedule(b.dataset.k, true); });
-document.querySelectorAll(".lv").forEach(b => b.onclick = () => setLevel(b.dataset.l, true));
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { manual = true; if (window.hallPrev) hallPrev.high = hallPrev.middle = null; setSchedule(b.dataset.k, true); });
+document.querySelectorAll(".lv").forEach(b => b.onclick = () => {
+  if (b.dataset.l === "both") setHall(true, true);
+  else { setHall(false, true); setLevel(b.dataset.l, true); }
+});
+function paintLv(){
+  document.querySelectorAll(".lv").forEach(b => {
+    b.classList.toggle("on", HALL ? b.dataset.l === "both" : b.dataset.l === level);
+    b.classList.toggle("showing", HALL && b.dataset.l === level);
+  });
+}
 
 function setLevel(l, animate){
   level = l;
   document.body.classList.toggle("ms", l === "middle");
-  document.querySelectorAll(".lv").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  paintLv();
   setSchedule(cur, animate);
 }
 
 function setSchedule(key, animate){
-  cur = key;
+  cur = key; prevKey = null;   /* switching views never rings the bell */
   document.body.dataset.s = key;
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.k === key));
   const sch = SCH()[key], ps = sch.periods;
@@ -405,6 +579,7 @@ function tick(){
   $("date").textContent = d.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
 
   const ns = h*3600 + mi*60 + s + d.getMilliseconds()/1000;
+  if (HALL) hallBells(ns, day);
   const ps = SCH()[cur].periods, first = ps[0].s*60, last = ps[ps.length-1].e*60;
   const weekend = day === 0 || day === 6;
   let idx = -1, state;
@@ -453,6 +628,17 @@ function tick(){
     $("bar").style.visibility = "hidden"; $("bstart").textContent = $("bend").textContent = $("bpct").textContent = "";
   }
   document.body.classList.toggle("ending", ending);
+
+  /* ring the bell when a period changes (only right at the moment it happens) */
+  const key = state + "|" + idx;
+  if (!HALL && prevKey !== null && key !== prevKey && (state === "during" || state === "after")) {
+    const boundary = state === "during" ? ps[idx].s * 60 : last;
+    if (ns - boundary < 90) {
+      ring(ringText(state, ps, idx), state === "after" ? "dismissal" : slug(ps[idx].name));
+    }
+  }
+  prevKey = key;
+  updateSnd();
   $("fill").style.width = pct + "%";
 
   /* up next: next real period (not a break) */
@@ -485,8 +671,65 @@ function tick(){
     : state === "after" ? "<b>100%</b> complete" : state === "before" ? "Not started yet" : "";
 }
 
+/* ===== HALL VIEW: rotate High <-> Middle School, ring bells for BOTH schools ===== */
+var hallPrev = { high: null, middle: null };
+function hallBells(ns, day){
+  if (day === 0 || day === 6) return;
+  ["high", "middle"].forEach(l => {
+    const ps = LEVELS[l].data[cur].periods, first = ps[0].s*60, last = ps[ps.length-1].e*60;
+    let idx = -1, state;
+    if (ns < first) state = "before";
+    else if (ns >= last) state = "after";
+    else { idx = ps.findIndex(p => ns >= p.s*60 && ns < p.e*60); state = "during"; }
+    const key = state + "|" + idx;
+    if (hallPrev[l] !== null && key !== hallPrev[l] && (state === "during" || state === "after")) {
+      const boundary = state === "during" ? ps[idx].s*60 : last;
+      if (ns - boundary < 90) ring(ringText(state, ps, idx), state === "after" ? "dismissal" : slug(ps[idx].name), LEVELS[l].name.toUpperCase());
+    }
+    hallPrev[l] = key;
+  });
+}
+let rotTimer = 0;
+document.documentElement.style.setProperty("--rot", ROT_SECS + "s");
+function restartBar(){ const r = $("rotbar"); r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
+function rotateSchool(){
+  const mn = $("main");
+  mn.classList.remove("rotin"); mn.classList.add("rotout");          /* 1) fade out */
+  setTimeout(() => {
+    setLevel(level === "high" ? "middle" : "high", false);            /* 2) switch school */
+    mn.classList.remove("rotout"); void mn.offsetWidth; mn.classList.add("rotin");   /* 3) fade in */
+    restartBar();
+    setTimeout(() => mn.classList.remove("rotin"), 2200);
+  }, 1000);
+}
+function setHall(on, save){
+  if (save) { try { localStorage.setItem("hallMode", on ? "on" : "off"); } catch(e){} }
+  const was = HALL; HALL = on;
+  document.body.classList.toggle("hall", on);
+  prevKey = null; hallPrev.high = hallPrev.middle = null;   /* changing mode never rings */
+  paintLv();
+  if (on && (!was || !rotTimer)) {
+    clearInterval(rotTimer); restartBar();
+    rotTimer = setInterval(rotateSchool, ROT_SECS * 1000);
+  }
+  if (!on) { clearInterval(rotTimer); rotTimer = 0; }
+}
+
 setSchedule(cur, false);
+setHall(HALL, false);
 setInterval(tick, 250);
+
+/* start audio right away (plays without a click if the browser allows autoplay) */
+getCtx(); preloadSounds();
+setInterval(() => { soundCache = {}; preloadSounds(); }, 6 * 3600 * 1000);   /* pick up new sound files every 6 hours */
+
+/* keep the screen from going to sleep (works on https, e.g. GitHub Pages) */
+let wakeLock = null;
+async function keepAwake(){
+  try { if ("wakeLock" in navigator && document.visibilityState === "visible") wakeLock = await navigator.wakeLock.request("screen"); } catch(e){}
+}
+keepAwake();
+document.addEventListener("visibilitychange", keepAwake);
 </script>
 </body>
 </html>
